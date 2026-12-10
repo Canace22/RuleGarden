@@ -16,6 +16,53 @@
 
 ## 怎么开始
 
+个人使用推荐用户级安装：**方法装一次，项目经验各自保存**。支持原生 skill 的 AI 可以按需加载；换设备、产品或独立云端环境，需要在对应环境接入。安装提供可调用能力，自动触发仍取决于宿主与模型。
+
+### 复制接入版：把下面整段发给 AI
+
+适合能够读取仓库并写入用户配置的 Codex、Claude Code 等编程助手。下面的提示词只负责接入，通用方法仍只维护在同一份标准 skill 中。
+
+```text
+请为当前 AI 产品接入 RuleGarden，让规则沉淀与复核方法可以跨项目使用。
+仓库：https://github.com/Canace22/RuleGarden
+标准 skill：skills/skill-harvest/SKILL.md
+安装说明：INSTALL.md
+
+请直接完成以下工作：
+1. 读取仓库的 INSTALL.md 和标准 skill；确认当前产品、运行环境、
+   官方支持的用户级 skill 位置及写权限。只安装 skill-harvest，
+   不安装项目骨架、其他共享 skill 或扫描所有项目。
+2. 检查产品实际加载的用户级目录和当前项目里的同名 skill。
+   同内容不重复安装；不同内容保留定制与项目版本，不擅自覆盖或删除。
+   无法判断差异时，展示差异和接入建议，明确尚未完成的部分。
+3. 将完整标准 skill 安装到所选用户级目录，保留 name: skill-harvest。
+   已有安装需更新时，按安装说明核对上游版本与本地定制再处理。
+   不要将仓库克隆到当前业务项目中，不修改其他产品的配置。
+4. 在该产品支持的用户级指令中，合并 INSTALL.md 中的简短提醒，
+   保留原内容并避免重复；不支持写入时提供可手动粘贴的提醒。
+   不把全部 skill 正文塞进每次会话的指令。
+5. 经验留在对应项目；先读取项目规则、沿用目录与验证约定。
+   单次经验不升级为全局要求，重要修订先做案例对照，
+   反复被推翻先复核，用户明确纠正立即遵从。
+6. 核对安装文件与来源一致，并说明安装路径、来源版本、提醒状态、
+   同名处理结果、调用及更新方式。能查看技能列表时确认发现结果；
+   不能时说明“文件已安装，宿主发现待验证”，不要假称已全局生效。
+   临时下载与验证文件用完清理，保留用户定制和来源版本记录。
+
+如果没有网络、文件写入或持久安装能力，请说明限制，
+只提供当前会话可用的方法或手动安装步骤，不声称跨会话安装成功。
+```
+
+### 标准 skill 版：直接安装或交给原生安装器
+
+[`skills/skill-harvest/`](skills/skill-harvest/SKILL.md) 就是完整的标准 skill：包含 `name`、`description` 和工作流正文，可独立安装，无需另外四个共享 skill。Codex、Claude Code 与其他支持 Agent Skills 的产品共用这份正文，差异只在安装位置和调用入口。
+
+安装位置、调用方法、简短提醒，以及更新与卸载见 [INSTALL.md](INSTALL.md)。完成后可以说“沉淀一下”，让 AI 先说明当前项目、采用的 skill 和经验准备保存的位置，再处理实际经验。
+
+### 项目版：团队共同维护规则
+
+团队需要把规则随项目一起提交时，保留原有项目接入方式。已经使用用户级版的个人无需为每个项目再安装一遍；接入已有项目时先核对同名版本。
+
 ```bash
 git clone https://github.com/Canace22/RuleGarden.git
 bash RuleGarden/scripts/garden.sh init /path/to/your-project
@@ -28,13 +75,11 @@ git clone https://github.com/Canace22/RuleGarden.git
 powershell -NoProfile -ExecutionPolicy Bypass -File .\RuleGarden\scripts\garden.ps1 init 'D:\work\your-project'
 ```
 
-已有复杂规则体系的项目，可以只接入 `skill-harvest` 的沉淀与修剪流程，沿用项目自己的正文目录和工具适配入口，不必安装全部共享 skill。先核对现有约定，修正失效路径、重复内容和冲突要求，避免复制一套平行规则。
+已有复杂规则体系的项目，可以只接入 `skill-harvest`，沿用项目自己的正文目录和工具适配入口。`init` 会铺设全部项目骨架；只想使用沉淀机制时选择上面的用户级版或按 [INSTALL.md](INSTALL.md) 单独安装。
 
-然后打开项目里的 `AGENTS.md`，填上项目概述、常用命令和常见入口，就可以开始用了。基本约束可以先留空，让它自己长出来。
+初始化后，打开项目里的 `AGENTS.md`，填上项目概述、常用命令和常见入口。`init` 不覆盖已有文件；项目已经有 `AGENTS.md` 时，只需把 [`template/AGENTS.md`](template/AGENTS.md) 的“Skills”一节合并进去，并核对同名 skill 与现有约定。
 
-项目已经有 `AGENTS.md` 也能用：`init` 不会覆盖任何已有文件，你只需要把 [`template/AGENTS.md`](template/AGENTS.md) 里“Skills”一节合并进自己的文件。
-
-## 它往项目里放了什么
+## 项目版会放入哪些文件
 
 | 文件 | 作用 |
 |---|---|
@@ -70,9 +115,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\RuleGarden\scripts\garden.
 
 只有 `skill-harvest` 是自生长机制必需的，其余四个不想要可以从项目里删掉。
 
-## 多个项目一起用
+## 项目版的同步
 
-共享 skill 更新后，在每个项目里同步一次：
+下面命令只同步项目版。用户级安装按 [INSTALL.md](INSTALL.md) 更新一次即可，无需遍历项目。
+
+项目版的共享 skill 更新后，在每个项目里同步一次：
 
 ```bash
 cd RuleGarden && git pull
@@ -102,7 +149,7 @@ PowerShell 初始化可用 `-ExcludeSkill` 跳过不适用的共享 skill。例�
 ## 需要知道的
 
 - 模板里带着作者的默认偏好，比如“改完列 3-5 条 case”“默认不主动跑测试”。不合适的话，fork 这个仓库后改 `template/` 和对应的 skill。
-- 规则只是写给 AI 的要求，它是否每次都照做取决于模型。发现它该沉淀时没提，可以直接说“沉淀一下”。
+- 规则只是写给 AI 的要求，它是否每次都照做取决于模型。发现它该沉淀时没提，可以直接说“沉淀一下”；用户级简短提醒用于提高触发概率，不保证每次自动执行。
 - macOS、Linux、WSL 使用 Bash；Windows 使用 `scripts/garden.ps1`，支持 PowerShell 5.1 / 7。PowerShell 同步遇到技能目录中的符号链接或 junction 会停止，避免误改链接目标。
 - Windows 密钥检查使用 `scan-secrets.ps1 -Mode staged`，也可选择 `working` / `all`。只报告文件与行号，不回显疑似密钥；staged 模式读取暂存版本，working 模式包含未跟踪文件。FAIL 返回 1，执行错误返回 2，WARN 返回 0、需人工复核。
 - 内容目前只有中文。
