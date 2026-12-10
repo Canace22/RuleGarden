@@ -36,6 +36,14 @@ flowchart TD
 | 工作区全部变更 | `bash .agents/skills/pre-commit-secrets/scripts/scan-secrets.sh --working` |
 | 全仓库审计 | `bash .agents/skills/pre-commit-secrets/scripts/scan-secrets.sh --all` |
 
+Windows 将上表中的 Bash 命令替换为：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/pre-commit-secrets/scripts/scan-secrets.ps1 -Mode staged
+```
+
+按需将 `-Mode` 改成 `working` 或 `all`。PowerShell 版只扫描所选范围，staged 读取暂存内容；输出只含文件和行号，不回显疑似密钥。执行错误返回 2，也必须停止提交并排查。
+
 ### 2. 执行脚本并解读结果
 
 - **FAIL（exit 1）**：必须修复后才能提交。

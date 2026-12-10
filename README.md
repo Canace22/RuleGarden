@@ -21,6 +21,15 @@ git clone https://github.com/Canace22/RuleGarden.git
 bash RuleGarden/scripts/garden.sh init /path/to/your-project
 ```
 
+Windows 原生 PowerShell（5.1 或 7）无需 WSL、管理员权限或符号链接：
+
+```powershell
+git clone https://github.com/Canace22/RuleGarden.git
+powershell -NoProfile -ExecutionPolicy Bypass -File .\RuleGarden\scripts\garden.ps1 init 'D:\work\your-project'
+```
+
+已有复杂规则体系的项目，可以只接入 `skill-harvest` 的沉淀与修剪流程，沿用项目自己的正文目录和工具适配入口，不必安装全部共享 skill。先核对现有约定，修正失效路径、重复内容和冲突要求，避免复制一套平行规则。
+
 然后打开项目里的 `AGENTS.md`，填上项目概述、常用命令和常见入口，就可以开始用了。基本约束可以先留空，让它自己长出来。
 
 项目已经有 `AGENTS.md` 也能用：`init` 不会覆盖任何已有文件，你只需要把 [`template/AGENTS.md`](template/AGENTS.md) 里“Skills”一节合并进自己的文件。
@@ -32,7 +41,7 @@ bash RuleGarden/scripts/garden.sh init /path/to/your-project
 | `AGENTS.md` | 规则主干。每次对话都会全量加载，所以要保持短 |
 | `CLAUDE.md` | 一行指针，让 Claude Code 也读到 `AGENTS.md` |
 | `.agents/skills/` | 按需加载的工作流（skill），自带 5 个共享 skill 和一份索引 |
-| `.claude/skills` | 指向 `.agents/skills` 的符号链接，让三个工具读同一份 |
+| `.claude/skills` | Bash 在目录不存在时创建符号链接；PowerShell 为每个新共享 skill 建立只含引用的入口，保留已有目录与技能 |
 
 ## 规则怎么长
 
@@ -68,6 +77,20 @@ cd RuleGarden && git pull
 bash scripts/garden.sh sync /path/to/your-project
 ```
 
+Windows 同步：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\RuleGarden\scripts\garden.ps1 sync 'D:\work\your-project'
+```
+
+PowerShell 初始化可用 `-ExcludeSkill` 跳过不适用的共享 skill。例如项目禁止 Mermaid 时：
+
+```powershell
+& .\RuleGarden\scripts\garden.ps1 init 'D:\work\your-project' -ExcludeSkill mermaid-verify
+```
+
+初始化不会自动合并已有 `AGENTS.md` 或改写技能索引，排除技能后也要手动同步索引。共享 skill 中的示例和默认偏好仍须服从项目约束；有冲突时应沿用项目规则或只接入适用流程。
+
 同步的规则很简单：
 
 - 只覆盖共享 skill，`AGENTS.md` 和项目自己的 skill 永远不动。
@@ -78,5 +101,6 @@ bash scripts/garden.sh sync /path/to/your-project
 
 - 模板里带着作者的默认偏好，比如“改完列 3-5 条 case”“默认不主动跑测试”。不合适的话，fork 这个仓库后改 `template/` 和对应的 skill。
 - 规则只是写给 AI 的要求，它是否每次都照做取决于模型。发现它该沉淀时没提，可以直接说“沉淀一下”。
-- 脚本需要 bash，支持 macOS、Linux 和 WSL。
+- macOS、Linux、WSL 使用 Bash；Windows 使用 `scripts/garden.ps1`，支持 PowerShell 5.1 / 7。PowerShell 同步遇到技能目录中的符号链接或 junction 会停止，避免误改链接目标。
+- Windows 密钥检查使用 `scan-secrets.ps1 -Mode staged`，也可选择 `working` / `all`。只报告文件与行号，不回显疑似密钥；staged 模式读取暂存版本，working 模式包含未跟踪文件。FAIL 返回 1，执行错误返回 2，WARN 返回 0、需人工复核。
 - 内容目前只有中文。

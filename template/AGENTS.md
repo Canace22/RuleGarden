@@ -36,7 +36,7 @@
 
 ## Skills
 
-- 可复用工作流的正文只维护在 [`.agents/skills/`](.agents/skills/)，索引见 [`.agents/skills/README.md`](.agents/skills/README.md)；`.claude/skills` 是指向它的符号链接。
+- 可复用工作流的正文只维护在 [`.agents/skills/`](.agents/skills/)，索引见 [`.agents/skills/README.md`](.agents/skills/README.md)；`.claude/skills` 通过符号链接或只含引用的适配入口读取同一份正文。
 - 任务匹配某个 skill 的触发场景时，先读对应 `SKILL.md` 再动手。
 - 规则跟着项目一起长：做完有实质内容的任务后，主动判断一次要不要沉淀或修剪（走 `skill-harvest`），不用等用户开口。新经验优先写进 skill（先查重，优先更新已有的），改完用一句话告知并同步索引。
 - 本文件保持精简：这里的约定和基本约束由 AI 提议、用户确认后再增删；发现某条规则和代码现状不符或已过时，主动提出修改或删除。
