@@ -25,7 +25,7 @@
 ```text
 请为当前 AI 产品接入 RuleGarden，让规则沉淀与复核方法可以跨项目使用。
 仓库：https://github.com/Canace22/RuleGarden
-标准 skill：skills/skill-harvest/SKILL.md
+标准 skill 目录：skills/skill-harvest/（包含 SKILL.md 与 scripts/）
 安装说明：INSTALL.md
 
 请直接完成以下工作：
@@ -36,7 +36,8 @@
    同内容不重复安装；不同内容保留定制与项目版本，不擅自覆盖或删除。
    无法判断差异时，展示差异和接入建议，明确尚未完成的部分。
 3. 将完整标准 skill 安装到所选用户级目录，保留 name: skill-harvest。
-   已有安装需更新时，按安装说明核对上游版本与本地定制再处理。
+   一并复制 scripts/ 中的更新检查器，按安装说明登记来源基线；
+   已有安装需更新时，先核对上游版本与本地定制，不直接覆盖。
    不要将仓库克隆到当前业务项目中，不修改其他产品的配置。
 4. 在该产品支持的用户级指令中，合并 INSTALL.md 中的简短提醒，
    保留原内容并避免重复；不支持写入时提供可手动粘贴的提醒。
@@ -55,9 +56,19 @@
 
 ### 标准 skill 版：直接安装或交给原生安装器
 
-[`skills/skill-harvest/`](skills/skill-harvest/SKILL.md) 就是完整的标准 skill：包含 `name`、`description` 和工作流正文，可独立安装，无需另外四个共享 skill。Codex、Claude Code 与其他支持 Agent Skills 的产品共用这份正文，差异只在安装位置和调用入口。
+[`skills/skill-harvest/`](skills/skill-harvest/SKILL.md) 就是完整的标准 skill：包含 `name`、`description` 和工作流正文，可独立安装，无需另外四个共享 skill；可选的每日更新检查需要 Python 3（标准库，无第三方包）。Codex、Claude Code 与其他支持 Agent Skills 的产品共用这份正文，差异只在安装位置和调用入口。
 
 安装位置、调用方法、简短提醒，以及更新与卸载见 [INSTALL.md](INSTALL.md)。完成后可以说“沉淀一下”，让 AI 先说明当前项目、采用的 skill 和经验准备保存的位置，再处理实际经验。
+
+### 每天首次使用时检查更新
+
+启用新版 skill 后，AI 在首次使用时运行随包的检查器，按本机日历日缓存结果。同一安装在多个项目使用，共享当天记录；它不是后台服务，未使用 skill 时不会联网。
+
+- **发现上游变化**：显示已安装和最新提交，再按授权更新；检测过程不覆盖任何 skill 文件。
+- **有本地定制**：保留内容并列出修改文件，先给出合并方案。没有旧版基线时也不会直接覆盖。
+- **断网或 GitHub 限流**：继续使用本地版，当天不自动重试，次日首次使用再检查。
+
+检查器需要 Python 3，无第三方依赖；缺少运行条件时沉淀与复核仍可使用，但不能声称更新检查已启用。已安装旧版的用户需先更新完整 skill 目录和全局提醒，才能获得此机制。手动检查、缓存位置和来源登记见 [INSTALL.md](INSTALL.md#每日更新检测)。
 
 ### 项目版：团队共同维护规则
 
